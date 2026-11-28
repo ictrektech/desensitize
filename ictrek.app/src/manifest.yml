@@ -24,7 +24,7 @@ dependencies:
       optional: false
 
 profiles:
-  - name: amd
+  - name: amd-cuda
     title:
       zh-CN: AMD64 CUDA
       en: AMD64 CUDA
@@ -34,8 +34,8 @@ profiles:
     caps:
       arch: amd64
       software: [cuda]
-    conflicts: [amd-without-cuda, arm, arm-without-cuda, l4t, thor-spark]
-  - name: amd-without-cuda
+    conflicts: [amd-cpu, arm-cuda, arm-cpu, jetson-orin, jetson-thor, dgx-spark]
+  - name: amd-cpu
     title:
       zh-CN: AMD64 无 CUDA
       en: AMD64 without CUDA
@@ -44,8 +44,8 @@ profiles:
       en: AMD64 platform without nvidia runtime, for hosts without GPUs or NVIDIA runtime.
     caps:
       arch: amd64
-    conflicts: [amd, arm, arm-without-cuda, l4t, thor-spark]
-  - name: arm
+    conflicts: [amd-cuda, arm-cuda, arm-cpu, jetson-orin, jetson-thor, dgx-spark]
+  - name: arm-cuda
     title:
       zh-CN: ARM CUDA
       en: ARM CUDA
@@ -56,8 +56,8 @@ profiles:
       device-type: generic
       arch: arm64
       software: [cuda]
-    conflicts: [amd, amd-without-cuda, arm-without-cuda, l4t, thor-spark]
-  - name: arm-without-cuda
+    conflicts: [amd-cuda, amd-cpu, arm-cpu, jetson-orin, jetson-thor, dgx-spark]
+  - name: arm-cpu
     title:
       zh-CN: ARM 无 CUDA
       en: ARM without CUDA
@@ -66,8 +66,8 @@ profiles:
       en: ARM64 platform without nvidia runtime, for ARM hosts without GPUs.
     caps:
       arch: arm64
-    conflicts: [amd, amd-without-cuda, arm, l4t, thor-spark]
-  - name: l4t
+    conflicts: [amd-cuda, amd-cpu, arm-cuda, jetson-orin, jetson-thor, dgx-spark]
+  - name: jetson-orin
     title:
       zh-CN: Jetson / L4T
       en: Jetson / L4T
@@ -76,23 +76,36 @@ profiles:
       en: Jetson / L4T platform (e.g. tc192), runs ONNX NER/OCR models with V-Scheduler authorization.
     caps:
       device-type:
-        - any-of: [l4t, jetson]
+        - any-of: [jetson-orin, l4t, jetson]
       arch: arm64
       software: [cuda]
-    conflicts: [amd, amd-without-cuda, arm, arm-without-cuda, thor-spark]
-  - name: thor-spark
+    conflicts: [amd-cuda, amd-cpu, arm-cuda, arm-cpu, jetson-thor, dgx-spark]
+  - name: jetson-thor
     title:
-      zh-CN: Thor Spark
-      en: Thor Spark
+      zh-CN: Jetson Thor
+      en: Jetson Thor
     description:
-      zh-CN: Thor Spark 平台（如 tc81），通过 V-Scheduler 授权运行 ONNX NER/OCR 模型。
-      en: Thor Spark platform (e.g. tc81), runs ONNX NER/OCR models with V-Scheduler authorization.
+      zh-CN: Jetson Thor 平台，通过 V-Scheduler 授权运行 ONNX NER/OCR 模型。
+      en: Jetson Thor platform, runs ONNX NER/OCR models with V-Scheduler authorization.
     caps:
       device-type:
-        - any-of: [thor-spark, thor]
+        - any-of: [jetson-thor, thor, thor-spark]
       arch: arm64
       software: [cuda]
-    conflicts: [amd, amd-without-cuda, arm, arm-without-cuda, l4t]
+    conflicts: [amd-cuda, amd-cpu, arm-cuda, arm-cpu, jetson-orin, dgx-spark]
+  - name: dgx-spark
+    title:
+      zh-CN: DGX Spark
+      en: DGX Spark
+    description:
+      zh-CN: DGX Spark 平台，通过 V-Scheduler 授权运行 ONNX NER/OCR 模型。
+      en: DGX Spark platform, runs ONNX NER/OCR models with V-Scheduler authorization.
+    caps:
+      device-type:
+        - any-of: [dgx-spark, spark]
+      arch: arm64
+      software: [cuda]
+    conflicts: [amd-cuda, amd-cpu, arm-cuda, arm-cpu, jetson-orin, jetson-thor]
 
 require-profiles: true
 

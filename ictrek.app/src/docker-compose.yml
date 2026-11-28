@@ -92,7 +92,7 @@ services:
   # ── amd (AMD64 CUDA) ──
   desensitize-frontend-amd:
     <<: *desensitize-frontend-base
-    profiles: ["amd"]
+    profiles: ["amd-cuda"]
     image: ${DESENSITIZE_FRONTEND_AMD_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -104,7 +104,7 @@ services:
 
   desensitize-backend-amd:
     <<: *desensitize-backend-gpu-base
-    profiles: ["amd"]
+    profiles: ["amd-cuda"]
     image: ${DESENSITIZE_BACKEND_AMD_IMAGE}
     environment:
       <<: *desensitize-backend-env
@@ -120,7 +120,7 @@ services:
   # ── amd-without-cuda ──
   desensitize-frontend-amd-without-cuda:
     <<: *desensitize-frontend-base
-    profiles: ["amd-without-cuda"]
+    profiles: ["amd-cpu"]
     image: ${DESENSITIZE_FRONTEND_AMD_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -132,7 +132,7 @@ services:
 
   desensitize-backend-amd-without-cuda:
     <<: *desensitize-backend-base
-    profiles: ["amd-without-cuda"]
+    profiles: ["amd-cpu"]
     image: ${DESENSITIZE_BACKEND_AMD_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *desensitize-backend-env
@@ -144,7 +144,7 @@ services:
   # ── arm (ARM CUDA) ──
   desensitize-frontend-arm:
     <<: *desensitize-frontend-base
-    profiles: ["arm"]
+    profiles: ["arm-cuda"]
     image: ${DESENSITIZE_FRONTEND_ARM_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -156,7 +156,7 @@ services:
 
   desensitize-backend-arm:
     <<: *desensitize-backend-gpu-base
-    profiles: ["arm"]
+    profiles: ["arm-cuda"]
     image: ${DESENSITIZE_BACKEND_ARM_IMAGE}
     environment:
       <<: *desensitize-backend-env
@@ -172,7 +172,7 @@ services:
   # ── arm-without-cuda ──
   desensitize-frontend-arm-without-cuda:
     <<: *desensitize-frontend-base
-    profiles: ["arm-without-cuda"]
+    profiles: ["arm-cpu"]
     image: ${DESENSITIZE_FRONTEND_ARM_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -184,7 +184,7 @@ services:
 
   desensitize-backend-arm-without-cuda:
     <<: *desensitize-backend-base
-    profiles: ["arm-without-cuda"]
+    profiles: ["arm-cpu"]
     image: ${DESENSITIZE_BACKEND_ARM_WITHOUT_CUDA_IMAGE}
     environment:
       <<: *desensitize-backend-env
@@ -196,7 +196,7 @@ services:
   # ── l4t (Jetson / L4T) ──
   desensitize-frontend-l4t:
     <<: *desensitize-frontend-base
-    profiles: ["l4t"]
+    profiles: ["jetson-orin"]
     image: ${DESENSITIZE_FRONTEND_L4T_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -208,7 +208,7 @@ services:
 
   desensitize-backend-l4t:
     <<: *desensitize-backend-gpu-base
-    profiles: ["l4t"]
+    profiles: ["jetson-orin"]
     image: ${DESENSITIZE_BACKEND_L4T_IMAGE}
     environment:
       <<: *desensitize-backend-env
@@ -224,7 +224,7 @@ services:
   # ── thor-spark ──
   desensitize-frontend-thor-spark:
     <<: *desensitize-frontend-base
-    profiles: ["thor-spark"]
+    profiles: ["jetson-thor", "dgx-spark"]
     image: ${DESENSITIZE_FRONTEND_THOR_SPARK_IMAGE}
     environment:
       <<: *desensitize-frontend-env
@@ -236,7 +236,7 @@ services:
 
   desensitize-backend-thor-spark:
     <<: *desensitize-backend-gpu-base
-    profiles: ["thor-spark"]
+    profiles: ["jetson-thor", "dgx-spark"]
     image: ${DESENSITIZE_BACKEND_THOR_SPARK_IMAGE}
     environment:
       <<: *desensitize-backend-env

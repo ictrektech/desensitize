@@ -1,5 +1,7 @@
 # 数据脱敏服务 用户使用说明
 
+从旧版升级时保留原存储，并显式选择原后端对应的标准 Profile。`amd` → `amd-cuda`、`amd-without-cuda` → `amd-cpu`、`arm` → `arm-cuda`、`arm-without-cuda` → `arm-cpu`、`l4t` → `jetson-orin`、`thor-spark` → `jetson-thor`。 旧 `thor-spark` 在已报告 Spark 设备标识的节点上可选 `dgx-spark`。 API 升级显式传入新 `profiles`，回退时选回旧版本对应选项。应用 API 保持一致。
+
 数据脱敏服务（Desensitize Service）提供基于正则规则的敏感信息识别与脱敏 HTTP API，供 WeKnora、agent-room 等应用在调用云模型前统一脱敏，防止个人隐私和密钥泄露到云端。
 
 > ⚠️ **前置依赖：V-Scheduler**

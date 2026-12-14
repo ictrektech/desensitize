@@ -4,6 +4,11 @@ x-desensitize-frontend-env: &desensitize-frontend-env
 
 x-desensitize-frontend-base: &desensitize-frontend-base
   restart: unless-stopped
+  volumes:
+    - type: bind
+      source: /var/run/vos/apps/com.ictrek.desensitize
+      target: /var/run/vos/apps/com.ictrek.desensitize
+      bind: {create_host_path: true}
   networks:
     vos_default:
       aliases:
@@ -59,8 +64,45 @@ x-desensitize-backend-base: &desensitize-backend-base
       aliases:
         - desensitize-backend
   environment: *desensitize-backend-env
+  command:
+    - /bin/sh
+    - -ec
+    - |
+      fail() { echo 'VOS storage not ready: check the original data mount' >&2; exit 1; }
+      # Reject read-only mounts and an unmounted /share on the root filesystem.
+      awk '$$5 == "/data" && $$6 ~ /^rw(,|$$)/ && $$4 !~ /^\/share\// {ok=1} END {exit !ok}' /proc/self/mountinfo || fail
+      test -w /data || fail
+      # Keep the witness outside user data. Never initialize a replacement directory.
+      test ! -L /data/.vos-volume-id || fail
+      if test -f /vos-check/id; then
+        test -s /vos-check/id && test -f /data/.vos-volume-id && test "$$(cat /vos-check/id)" = "$$(cat /data/.vos-volume-id)" || fail
+      else
+        if test ! -e /data/.vos-volume-id; then
+          (set -C; cat /proc/sys/kernel/random/uuid > /data/.vos-volume-id) || fail
+        fi
+        test -s /data/.vos-volume-id || fail
+        cp /data/.vos-volume-id /vos-check/new && mv /vos-check/new /vos-check/id || fail
+      fi
+      exec "$$@"
+    - storage-check
+    - "python3"
+    - "-m"
+    - "uvicorn"
+    - "app.main:app"
+    - "--host"
+    - "0.0.0.0"
+    - "--port"
+    - "5000"
   volumes:
-    - ${VOS_APP_STORAGE_PATH}/data:/data
+    - type: bind
+      source: /var/run/vos/apps/com.ictrek.desensitize
+      target: /var/run/vos/apps/com.ictrek.desensitize
+      bind: {create_host_path: true}
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/data
+      target: /data
+      bind: {create_host_path: false}
+    - storage-check:/vos-check
     - ${MODEL_HUB_SHARED_MODELS_PATH:-/data/vos_workspace/model_hub}:/modelhub:ro
   labels:
     - "traefik.enable=true"
@@ -97,7 +139,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-amd:
         condition: service_healthy
@@ -115,7 +157,7 @@ services:
       DESENSITIZE_PROFILE: amd
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_AMD_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   # ── amd-without-cuda ──
   desensitize-frontend-amd-without-cuda:
@@ -125,7 +167,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_AMD_WITHOUT_CUDA_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-amd-without-cuda:
         condition: service_healthy
@@ -139,7 +181,7 @@ services:
       DESENSITIZE_PROFILE: amd-without-cuda
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_AMD_WITHOUT_CUDA_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_AMD_WITHOUT_CUDA_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   # ── arm (ARM CUDA) ──
   desensitize-frontend-arm:
@@ -149,7 +191,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-arm:
         condition: service_healthy
@@ -167,7 +209,7 @@ services:
       DESENSITIZE_PROFILE: arm
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_ARM_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   # ── arm-without-cuda ──
   desensitize-frontend-arm-without-cuda:
@@ -177,7 +219,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_ARM_WITHOUT_CUDA_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-arm-without-cuda:
         condition: service_healthy
@@ -191,7 +233,7 @@ services:
       DESENSITIZE_PROFILE: arm-without-cuda
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_ARM_WITHOUT_CUDA_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_ARM_WITHOUT_CUDA_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   # ── l4t (Jetson / L4T) ──
   desensitize-frontend-l4t:
@@ -201,7 +243,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_L4T_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-l4t:
         condition: service_healthy
@@ -219,7 +261,7 @@ services:
       DESENSITIZE_PROFILE: l4t
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_L4T_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_L4T_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   # ── thor-spark ──
   desensitize-frontend-thor-spark:
@@ -229,7 +271,7 @@ services:
     environment:
       <<: *desensitize-frontend-env
       FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_THOR_SPARK_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       desensitize-backend-thor-spark:
         condition: service_healthy
@@ -247,8 +289,11 @@ services:
       DESENSITIZE_PROFILE: thor-spark
       DESENSITIZE_BACKEND_IMAGE: ${DESENSITIZE_BACKEND_THOR_SPARK_IMAGE}
       DESENSITIZE_FRONTEND_IMAGE: ${DESENSITIZE_FRONTEND_THOR_SPARK_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
 networks:
   vos_default:
     external: true
+
+volumes:
+  storage-check: {}

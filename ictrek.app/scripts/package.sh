@@ -433,6 +433,7 @@ main() {
   cp "$app_tarball" "$PACKAGE_ROOT/app.tar.gz"
   tar cf "$tarball" -C "$PACKAGE_ROOT" app.tar.gz
 
+  python3 "$(dirname "${BASH_SOURCE[0]}")/check_offline.py" "$app_tarball"
   verify_package "$tarball" "$app_tarball"
   log "Done: $tarball"
 }
